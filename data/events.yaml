@@ -4,6 +4,23 @@
 # Markdown `description` are optional. Times without an offset are IST.
 #
 events:
+  - title: "IndieWebClub #39"
+    start: "2026-12-05T14:00:00+05:30"
+    end: "2026-12-05T17:00:00+05:30"
+    location: "4th floor, Samagata Foundation, Church Street"
+    location_url: "https://maps.app.goo.gl/oBLCsHrwKdHFB6wRA"
+    ticket_status: not_required
+    rsvp_url: "https://forms.gle/MuKu1FTuuAb1AG9N9"
+    description: |
+      ### Agenda
+
+      TBA
+
+      ### Important
+
+      1. Please note the change in venue. This week, we will be meeting at Samagata Foundation on Church Street instead of our usual.
+      2. For this week, you don't need to buy a ticket to attend! But you must RSVP using the linked form.
+
   - title: "IndieWebClub #38"
     start: "2026-11-21T15:30:00+05:30"
     end: "2026-11-21T18:30:00+05:30"
