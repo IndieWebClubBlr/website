@@ -2,34 +2,12 @@
   pkgs ? import <nixpkgs> { },
 }:
 let
-  pythonPackages =
-    ps: with ps; [
-      requests
-      feedparser
-      feedgen
-      icalendar
-      pystache
-      python-dateutil
-      beautifulsoup4
-      markdown
-      pygments
-      favicon
-      pyyaml
-      pydantic
-      readability-lxml
-      snowballstemmer
-    ];
-  pythonEnv = pkgs.python3.withPackages pythonPackages;
-  run = pkgs.writeShellScriptBin "run" ''
-    ${pythonEnv}/bin/python generator.py blogroll.opml _site
-  '';
-
   # The prebuilt tinysearch binary (not in nixpkgs), packaged in its own file.
   tinysearchBin = import ./nix/tinysearch.nix { inherit pkgs; };
 in
 pkgs.mkShell {
   buildInputs = with pkgs; [
-    pythonEnv
+    python3
     black
     ruff
     basedpyright
