@@ -461,7 +461,7 @@ def generate_website(
 
         event = events[0]
         page_url = event.page_url[1:]
-        logger.warning(f"Event page url: {page_url}")
+        logger.debug(f"Event page URL: {page_url}")
         content = renderer.render(template, event)
         render_and_save_html(
             html_content=f"<section id='upcoming-events'>{content}</section>",

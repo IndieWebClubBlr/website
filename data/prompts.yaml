@@ -1,8 +1,18 @@
 sections:
+- date: 2026-11-21
+  prompts:
+  - What makes you click on a video?
+  - "IndieWeb Carnival: [Where you at?](https://tanvibhakta.in/blog/where-you-at/)"
+  - What are some statistics and bits of trivia that live rent-free in your brain?
 - date: 2026-11-07
   prompts:
   - Is a horse a fish? Ponder.
   - Write about your favourite food group.
+- date: 2026-10-29
+  prompts:
+  - Push back against a piece of commonly accepted wisdom (e.g. “writing is thinking” or “learning in public is valuable”).
+  - Write about the doors you’re closing for yourself.
+  - Write about a conversation that changed you.
 - date: 2026-10-19
   prompts:
   - What’s the story behind your domain name? (Or your government name, or your online handle.)
@@ -42,8 +52,6 @@ sections:
   - '[Masks, Identities, and cosplay.](https://artlung.com/identity-cosplay-ic/)'
   - Write about your experience running your anonymous blog without revealing the identifiable details.
   - What would you do if you were invisible for a day?
-- date: 2026-06-20
-  prompts: []
 - date: 2026-05-16
   prompts:
   - Imbroglio.
@@ -87,8 +95,6 @@ sections:
   - Write about your favorite local food joint.
   - Write about an object in your house that gives you joy.
   - Write about your framework for reviewing media.
-- date: 2026-01-17
-  prompts: []
 - date: 2026-01-03
   prompts:
   - '[What is the meaning of life?](https://www.jeremiahlee.com/posts/2026-01-indieweb-carnival/)'
@@ -103,33 +109,9 @@ sections:
   - Early web memories.
   - What are the things you’ve written and deleted? Or write about why you deleted them.
   - Where do you see the IndieWeb in five years?
-- date: 2025-11-15
-  prompts: []
-- date: 2025-11-01
-  prompts: []
-- date: 2025-10-18
-  prompts: []
-- date: 2025-10-04
-  prompts: []
-- date: 2025-09-20
-  prompts: []
-- date: 2025-09-06
-  prompts: []
-- date: 2025-08-16
-  prompts: []
-- date: 2025-08-03
-  prompts: []
-- date: 2025-07-19
-  prompts: []
-- date: 2025-07-05
-  prompts: []
 - date: 2025-06-22
   prompts:
   - Make a list of things you have been curious about in the last year. These could be things you have actively pursued answers to and questions you have just repeatedly come back to. This could also be a list of surface level questions.
-- date: 2025-06-08
-  prompts: []
-- date: 2025-05-24
-  prompts: []
 - date: 2025-05-15
   prompts:
   - Hello world.
