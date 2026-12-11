@@ -22,6 +22,7 @@ If any of these guidelines are not clear, please ask one of the moderators. Viol
     * Admins may DM you for them to effectively moderate the group.
     * Remember to add a page on your website with guidelines on how to contact you.
 * Avoid posting links to anything that is hosted on a closed platform, especially if engaging with it requires logging in, e.g. Instagram, Substack social timeline posts, etc. unless no other open accessible sources are available. When in doubt, pleae feel free to message a moderator.
+* Please do not share job listings in the IWCB chat or community space. Please do not solicit work in the IWCB chat or community space. You are welcome to attend the in-person events and talk about these things in the pre or post IWCB event hangouts. However, collaboration requests for personal and community projects are okay.
 
 ## Self-Promotion Guidelines
 
