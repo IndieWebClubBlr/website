@@ -256,6 +256,7 @@ def get_ddg_favicon_url(site_url: str) -> str | None:
 
 def get_hotlink_url(url: str) -> str | None:
     """Check if a URL allows hotlinking by making a HEAD request.
+    If it does, return the final URL after redirects.
 
     Args:
         url: Image URL to probe.
