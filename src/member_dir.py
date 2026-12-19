@@ -256,6 +256,7 @@ def get_ddg_favicon_url(site_url: str) -> str | None:
 
 def get_hotlink_url(url: str) -> str | None:
     """Check if a URL allows hotlinking by making a HEAD request.
+    If it does, return the final URL after redirects.
 
     Args:
         url: Image URL to probe.
@@ -263,6 +264,8 @@ def get_hotlink_url(url: str) -> str | None:
     Returns:
         True if the URL responds 200 to a HEAD request.
     """
+    if url.startswith("data:"):
+        return url
     try:
         response = ssrf.safe_head(session_manager.get(), url, timeout=5)
         if response.status_code == 200 and response.encoding is None:
@@ -272,7 +275,7 @@ def get_hotlink_url(url: str) -> str | None:
         return None
 
 
-def get_favicon_from_html(url: str) -> str | None:
+def get_favicon_from_html(url: str, html: str) -> str | None:
     """Get favicon URL from already-fetched HTML, checking hotlink is allowed.
 
     Icon candidates are ranked by how close their size is to 32px; the best
@@ -286,8 +289,19 @@ def get_favicon_from_html(url: str) -> str | None:
     """
     try:
         import favicon
+        import bs4
 
         icons = list(favicon.get(url))  # pyright: ignore[reportAttributeAccessIssue]
+
+        soup = bs4.BeautifulSoup(html, "html.parser")
+        icon_tags = soup.find_all("link", rel = lambda r: "icon" in r)
+        for tag in icon_tags:
+            if not tag["href"].startswith("data:image/"):
+                continue
+            ext = tag["href"].split(",")[0].split(";")[0].split("/")[1].split("+")[0]
+            width, height = tag.get("sizes", "0x0").split()[-1].split("x")
+            icons.append(favicon.Icon(tag["href"], int(width), int(height), ext))
+
         if not icons:
             return None
 
@@ -310,7 +324,7 @@ def get_favicon_from_html(url: str) -> str | None:
 
         return None
     except Exception as e:
-        logger.debug(f"Failed to get favicon from HTML for {url}: {e}")
+        logger.warn(f"Failed to get favicon from HTML for {url}: {e}")
         return None
 
 
@@ -442,7 +456,7 @@ def generate_members_page(
             icon_url = get_ddg_favicon_url(feed.html_url)
             if not icon_url and site_result:
                 response_url, html, _ = site_result
-                icon_url = get_favicon_from_html(response_url)
+                icon_url = get_favicon_from_html(response_url, html)
             if not icon_url and site_result:
                 response_url, _, _ = site_result
                 icon_url = get_favicon_default(response_url)
