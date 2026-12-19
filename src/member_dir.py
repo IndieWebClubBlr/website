@@ -311,7 +311,7 @@ def get_favicon_from_html(url: str) -> str | None:
 
         return None
     except Exception as e:
-        logger.debug(f"Failed to get favicon from HTML for {url}: {e}")
+        logger.warn(f"Failed to get favicon from HTML for {url}: {e}")
         return None
 
 
