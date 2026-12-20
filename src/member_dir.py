@@ -262,7 +262,7 @@ def get_hotlink_url(url: str) -> str | None:
         url: Image URL to probe.
 
     Returns:
-        True if the URL responds 200 to a HEAD request.
+        The final URL if it responds 200 to a HEAD request, else None.
     """
     if url.startswith("data:"):
         return url
@@ -276,13 +276,15 @@ def get_hotlink_url(url: str) -> str | None:
 
 
 def get_favicon_from_html(url: str, html: str) -> str | None:
-    """Get favicon URL from already-fetched HTML, checking hotlink is allowed.
+    """Get favicon URL from source URL and already-fetched HTML, checking
+    hotlink is allowed.
 
     Icon candidates are ranked by how close their size is to 32px; the best
     candidate that allows hotlinking wins.
 
     Args:
         url: URL the HTML was fetched from (used to resolve icon URLs).
+        html: HTML string from the URL of the member's website
 
     Returns:
         URL of the first hotlinkable icon, or None if there is none.
