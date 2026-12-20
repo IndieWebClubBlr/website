@@ -23,6 +23,7 @@
     <outline type="rss" text="akils" xmlUrl="https://akils.mataroa.blog/rss/" htmlUrl="https://akils.mataroa.blog/" />
     <outline type="rss" text="Akshay S Dinesh" xmlUrl="https://asd.learnlearn.in/feed.atom" htmlUrl="https://asd.learnlearn.in/" />
     <outline type="rss" text="Akshay S Dinesh" xmlUrl="https://blog.learnlearn.in/feed/" htmlUrl="https://blog.learnlearn.in/" />
+    <outline type="rss" text="Abdulla Ameen" xmlUrl="https://abdullaameen.com/feed.xml" htmlUrl="https://abdullaameen.com/weeknotes/" webring="true" />
     <outline type="rss" text="Anik" xmlUrl="https://blog.anikthink.com/rss.xml" htmlUrl="https://blog.anikthink.com/" webring="true" />
     <outline type="rss" text="Ankit Gadiya" xmlUrl="https://ankit.earth/atom.xml" htmlUrl="https://ankit.earth/" />
     <outline type="rss" text="Ankur Sethi" xmlUrl="https://ankursethi.com/feeds/index.xml" htmlUrl="https://ankursethi.com/" />
@@ -97,6 +98,7 @@
     <outline type="rss" text="Rajat K R" xmlUrl="https://rajatkr.com/index.xml" htmlUrl="https://rajatkr.com/" />
     <outline type="rss" text="Rajveer" xmlUrl="https://www.rajveer.ink/feed.xml" htmlUrl="https://www.rajveer.ink/" />
     <outline type="rss" text="Rasagy Sharma" xmlUrl="https://rasagy.in/index.xml" htmlUrl="https://rasagy.in/" />
+    <outline type="rss" text="Rasagy Sharma" xmlUrl="https://rasagy.in/weeknotes/index.xml" htmlUrl="https://rasagy.in/weeknotes/" />
     <outline type="rss" text="readwithmitch" xmlUrl="https://readwithmitch.com/feed/" htmlUrl="https://readwithmitch.com/" />
     <outline type="rss" text="Rithvik Upadhya" xmlUrl="https://rithvikupadhya.com/rss.xml" htmlUrl="https://rithvikupadhya.com/" />
     <outline type="rss" text="Rohith RG" xmlUrl="https://undrafter.in/feed/" htmlUrl="https://undrafter.in/" />
