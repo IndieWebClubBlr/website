@@ -275,6 +275,37 @@ def get_hotlink_url(url: str) -> str | None:
         return None
 
 
+def get_data_url_icons(html: str) -> list:
+    """Get favicons which are formatted as data URLs from already-fetched HTML.
+
+    Args:
+        html: HTML string from the URL of the member's website
+
+    Returns;
+        List of icons that are formatted as data URLs, each element as an
+        instance of the favicon.Icon class
+    """
+    try:
+        import bs4
+        import favicon
+        soup = bs4.BeautifulSoup(html, "html.parser")
+        data_url_icon_tags = soup.find_all(
+            "link",
+            rel = lambda r: "icon" in r,
+            href = lambda h: h.startswith("data:image/")
+        )
+        icons = []
+        for tag in data_url_icon_tags:
+            metadata = tag["href"].split(",")[0]
+            ext = metadata[11:].split(";")[0].split("+")[0]
+            width, height = tag.get("sizes", "0x0").split()[-1].split("x")
+            icons.append(favicon.Icon(tag["href"], int(width), int(height), ext))
+        return icons
+    except Exception as e:
+        logging.debug("Data URL extraction failed")
+        return []
+
+
 def get_favicon_from_html(url: str, html: str) -> str | None:
     """Get favicon URL from source URL and already-fetched HTML, checking
     hotlink is allowed.
@@ -291,18 +322,9 @@ def get_favicon_from_html(url: str, html: str) -> str | None:
     """
     try:
         import favicon
-        import bs4
 
         icons = list(favicon.get(url))  # pyright: ignore[reportAttributeAccessIssue]
-
-        soup = bs4.BeautifulSoup(html, "html.parser")
-        icon_tags = soup.find_all("link", rel = lambda r: "icon" in r)
-        for tag in icon_tags:
-            if not tag["href"].startswith("data:image/"):
-                continue
-            ext = tag["href"].split(",")[0].split(";")[0].split("/")[1].split("+")[0]
-            width, height = tag.get("sizes", "0x0").split()[-1].split("x")
-            icons.append(favicon.Icon(tag["href"], int(width), int(height), ext))
+        icons.extend(get_data_url_icons(html))
 
         if not icons:
             return None
