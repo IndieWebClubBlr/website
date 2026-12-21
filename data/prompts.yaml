@@ -1,4 +1,9 @@
 sections:
+- date: 2026-12-20
+  prompts:
+  - Look back over the past year and pick a song for each month.
+  - What are some predictions you have for next year?
+  - In a world where anything is possible, how do you want creative inspiration to strike you?
 - date: 2026-12-05
   prompts:
   - Looking back at your work over the last year, what did you think blogging would look like? What patterns emerged in real life?
