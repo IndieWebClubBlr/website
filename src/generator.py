@@ -77,6 +77,7 @@ from src.utils import (
     read_template,
     render_and_save_html,
     save_html,
+    serialize_jsonld,
     write_file,
 )
 
@@ -93,6 +94,7 @@ ASSETS = [
     "assets/indiewebcamp-button.svg",
     "assets/preview.png",
     "assets/favicon.svg",
+    "assets/logo.png",
     "assets/archive.js",
     "assets/search.js",
     "assets/stemmer.js",
@@ -156,6 +158,138 @@ def _random_posts(
     return unique_feed_posts
 
 
+def _homepage_jsonld(entries: list[FeedEntry]) -> str:
+    """Build the homepage's schema.org JSON-LD graph.
+
+    Args:
+        entries: Entries shown on the homepage, in display order.
+
+    Returns:
+        The serialized JSON-LD graph, safe to embed in a ``<script>`` tag.
+    """
+    site_url = config.SITE_URL
+    organization_id = f"{site_url}#intro"
+    website_id = site_url
+    page_id = f"{site_url}#recent-posts"
+    preview_image = f"{site_url}preview.png"
+
+    organization: dict[str, object] = {
+        "@type": "Organization",
+        "@id": organization_id,
+        "name": "IndieWebClub Bangalore",
+        "alternateName": [
+            "Indie web club bangalore",
+            "Indie web club bengaluru",
+            "IndieWebClub Bengaluru",
+        ],
+        "url": site_url,
+        "logo": f"{site_url}logo.png",
+        "description": (
+            "A community of independent bloggers in Bangalore (Bengaluru) "
+            "sharing posts from member blogs."
+        ),
+        "areaServed": {
+            "@type": "City",
+            "name": "Bengaluru",
+            "alternateName": "Bangalore",
+        },
+        "email": "blr@indiewebclub.org",
+        "sameAs": [
+            "https://indieweb.social/@blr",
+            "https://underline.center/c/indiewebclub/10",
+            "https://github.com/IndieWebClubBlr",
+            "https://chat.whatsapp.com/HAkQhfGeR8AJ2xKCMBTaIw",
+        ],
+    }
+
+    website: dict[str, object] = {
+        "@type": "WebSite",
+        "@id": website_id,
+        "url": site_url,
+        "name": "IndieWebClub Bangalore",
+        "alternateName": [
+            "Indie web club bangalore",
+            "Indie web club bengaluru",
+        ],
+        "publisher": {"@id": organization_id},
+        "inLanguage": "en",
+        "potentialAction": {
+            "@type": "SearchAction",
+            "target": {
+                "@type": "EntryPoint",
+                "urlTemplate": f"{site_url}search/?q={{search_term_string}}",
+            },
+            "query-input": "required name=search_term_string",
+        },
+    }
+
+    item_list_elements: list[dict[str, object]] = []
+    for position, entry in enumerate(entries, start=1):
+        post: dict[str, object] = {
+            "@type": "BlogPosting",
+            "@id": entry.link,
+            "url": entry.link,
+            "headline": entry.title,
+            "datePublished": entry.published_machine(),
+            "author": {
+                "@type": "Person",
+                "name": entry.feed_title,
+                "url": entry.feed_home_url,
+            },
+            "isPartOf": {
+                "@type": "Blog",
+                "@id": entry.feed_home_url,
+                "name": entry.feed_title,
+                "url": entry.feed_home_url,
+            },
+            "inLanguage": "en",
+        }
+        description = entry.summary.strip("«» \n\t")
+        if description:
+            post["description"] = description
+        if entry.tags:
+            post["keywords"] = entry.tags
+        item_list_elements.append(
+            {
+                "@type": "ListItem",
+                "position": position,
+                "item": post,
+            }
+        )
+
+    item_list: dict[str, object] = {
+        "@type": "ItemList",
+        "numberOfItems": len(entries),
+        "itemListElement": item_list_elements,
+    }
+
+    collection_page: dict[str, object] = {
+        "@type": "CollectionPage",
+        "@id": page_id,
+        "url": site_url,
+        "name": "Recent Posts by IndieWebClub Bangalore Members",
+        "description": (
+            "Recent posts from members of the IndieWebClub Bangalore community."
+        ),
+        "isPartOf": {"@id": website_id},
+        "about": {"@id": organization_id},
+        "primaryImageOfPage": {
+            "@type": "ImageObject",
+            "url": preview_image,
+            "width": 501,
+            "height": 281,
+        },
+        "inLanguage": "en",
+        "mainEntity": item_list,
+    }
+
+    graph: dict[str, object] = {
+        "@context": "https://schema.org",
+        "@graph": [organization, website, collection_page],
+    }
+    return serialize_jsonld(graph)
+
+
 def generate_homepage(
     all_entries: list[FeedEntry],
     events: list[Event],
@@ -191,6 +325,7 @@ def generate_homepage(
             html_content=renderer.render(index_template, template_data),
             page_url="",
             output_dir=output_dir,
+            jsonld=_homepage_jsonld(shown_entries),
         )
     except Exception as e:
         logger.error(f"Failed to generate the homepage: {e}")

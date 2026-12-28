@@ -26,6 +26,7 @@ from src.utils import (
     make_renderer,
     read_template,
     render_and_save_html,
+    serialize_jsonld,
     write_file,
 )
 
@@ -37,6 +38,9 @@ session_manager = SessionManager()
 
 MATAROA_FAVICON = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAACXBIWXMAAAsTAAALEwEAmpwYAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAEwSURBVHgB7ZVBTsMwEEX/2GolQEjkBrkBPQI5ATlKd12SLrtr78EinACOkBuQG7QSEiClzuBpWYFUTxxY1W8ZfWe+7fEfIJFInDuEgbwtyjsQlUTm3q/Oj1+58b9qOueW2apuMQC1ge28vJlcmQcwzU8KmdfdR7/M1vUOf2XgUPzSPHv5DCq46d77QmPCQMFh5+riAs0mF7JGoQwJtosyn1j7igjYUXG9enw5pQmegDW2QizkypAkaMAYvkUkZPxLGWvAd/2Au/9FHhKomvA/0RhoEQtLQI00wOifEAvReANwtkYkEs0hTdCAvGMGNhgI99ho5oKqCfdTVx0Hjrp8s/+UNWFUBrKq3nXTvtCchOxcOweEweNYolnS0ZAE1HdGMFpm36xs61D0JhKJxE++AMI7Z3YRUW4wAAAAAElFTkSuQmCC"
 BEARBLOG_FAVICON = "data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20100%20100'%3E%3Ctext%20y='.9em'%20font-size='90'%3E%F0%9F%90%BC%3C/text%3E%3C/svg%3E"
+
+_MATAROA_FAVICON_URL = "https://mataroa.blog/static/favicon.png"
+_BEARBLOG_FAVICON_URL = "https://bearblog.dev/static/favicon.png"
 
 
 @dataclass
@@ -382,6 +386,64 @@ def get_name_key(feed: FeedInfo) -> str:
     return feed.title.lower()
 
 
+def _members_jsonld(
+    members: list[tuple[FeedInfo, str, IndieWebFeatures]],
+) -> str:
+    """Build the members page's schema.org JSON-LD graph.
+
+    Args:
+        members: Members in display order, as (feed, favicon URL, features).
+
+    Returns:
+        Serialized JSON-LD graph, safe to embed in a ``<script>`` tag.
+    """
+    site_url = config.SITE_URL
+    members_url = f"{site_url}members/"
+    item_list_elements: list[dict[str, object]] = []
+    for position, (feed, icon_url, _features) in enumerate(members, start=1):
+        person: dict[str, object] = {
+            "@type": "Person",
+            "name": feed.title,
+            "url": feed.html_url,
+        }
+        # The page uses inline data-URI fallbacks for these platforms;
+        # structured data gets the hosted equivalents instead.
+        image = icon_url
+        if "mataroa.blog" in feed.html_url:
+            image = _MATAROA_FAVICON_URL
+        elif "bearblog.dev" in feed.html_url:
+            image = _BEARBLOG_FAVICON_URL
+        if image and not image.startswith("data:"):
+            person["image"] = image
+        item_list_elements.append(
+            {"@type": "ListItem", "position": position, "item": person}
+        )
+
+    collection_page: dict[str, object] = {
+        "@type": "CollectionPage",
+        "@id": f"{members_url}#members",
+        "url": members_url,
+        "name": "Members — IndieWebClub Bangalore",
+        "description": (
+            "Directory of members of the IndieWebClub Bangalore community."
+        ),
+        "isPartOf": {"@id": site_url},
+        "about": {"@id": f"{site_url}#intro"},
+        "inLanguage": "en",
+        "mainEntity": {
+            "@type": "ItemList",
+            "numberOfItems": len(members),
+            "itemListElement": item_list_elements,
+        },
+    }
+
+    graph: dict[str, object] = {
+        "@context": "https://schema.org",
+        "@graph": [collection_page],
+    }
+    return serialize_jsonld(graph)
+
+
 def generate_members_page(
     entry_feeds: list[FeedInfo], opml_feeds: list[FeedInfo], output_dir: Path
 ) -> dict[str, str]:
@@ -546,6 +608,7 @@ def generate_members_page(
             html_content=renderer.render(members_template, {"members": ctx}),
             page_url="members/",
             output_dir=output_dir / "members",
+            jsonld=_members_jsonld(members),
         )
     except Exception as e:
         logger.error(f"Failed to generate members page: {e}")

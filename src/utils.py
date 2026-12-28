@@ -5,6 +5,7 @@ Utility functions for IWCB website generation.
 from __future__ import annotations
 
 import hashlib
+import json
 import logging
 import os
 import re
@@ -186,12 +187,27 @@ def has_codehilite_class(html_content: str) -> bool:
     )
 
 
+def serialize_jsonld(graph: dict[str, object]) -> str:
+    """Serialize a schema.org graph for embedding in a script tag.
+
+    Args:
+        graph: JSON-LD graph to serialize.
+
+    Returns:
+        Pretty-printed JSON with ``<`` escaped so a string in the graph
+        cannot close the embedding ``<script>`` tag early. JSON parsers
+        read the escape back as ``<``.
+    """
+    return json.dumps(graph, ensure_ascii=False, indent=2).replace("<", "\\u003c")
+
+
 def render_and_save_html(
     html_content: str,
     page_url: str,
     output_dir: Path,
     *,
     has_codehilite: bool | None = None,
+    jsonld: str | None = None,
 ):
     """
     Render HTML content with default template and save to file.
@@ -202,6 +218,8 @@ def render_and_save_html(
         output_dir: Path where HTML file should be written.
         has_codehilite: Whether the page needs codehilite.css. Detected from
             html_content when omitted.
+        jsonld: Serialized schema.org JSON-LD graph to embed in the page
+            head, or None to omit it.
     """
     try:
         now = datetime.now(timezone.utc)
@@ -215,6 +233,7 @@ def render_and_save_html(
             ),
             "content": html_content,
             "has_codehilite": has_codehilite,
+            "jsonld": jsonld or "",
         }
         default_template = read_template("default.html")
         renderer = make_renderer()
